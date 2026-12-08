@@ -2,8 +2,7 @@
 
 ## AI agent restrictions (MUST follow)
 
-These override generic Laravel / accounting assumptions. **Do not "fix" or refactor these unless the
-user explicitly asks.**
+These override generic Laravel assumptions. **Do not "fix" or refactor these unless the user explicitly asks.**
 
 ### No demo videos or GUI walkthroughs
 
@@ -14,27 +13,14 @@ user explicitly asks.**
 
 ## Testing & workflow preferences (IMPORTANT)
 
-- See **AI agent restrictions** above — no demo videos or GUI walkthroughs.
-- Lightweight functional checks are still fine and encouraged before committing: run `./vendor/bin/pest`,
-  and use `curl`/`php artisan tinker` to sanity‑check routes, queries, and JSON endpoints.
+- Lightweight functional checks before committing: `./vendor/bin/pest`, `curl`, `php artisan tinker`.
 - Commit each logical change separately with a clear message; push to the working branch.
-
-## Efficient debugging notes
-
-- When probing the DOM, **target elements precisely** (by visible label, a scoped selector, or an
-  `id`/`data-testid`) and confirm identity before trusting a reading. Gotcha: the sidebar contains a
-  **"Log Out" `<button type="submit">`**, which is the *first* submit button on every page — a bare
-  `querySelector('button[type=submit]')` will match it, not a form's Save button.
-- Prefer adding stable `id` / `data-testid` hooks to key controls when editing a form.
-- Alpine conventions are **AI agent restrictions** — see that section; do not refactor to getters,
-  `$root`, or `@json(...)` in `x-data`.
+- Prefer stable `id` / `data-testid` on forms. Breeze nav uses Alpine — do not refactor to getters,
+  `$root`, or `@json(...)` in `x-data` unless the user asks.
 
 ## Environment / running
 
-- Tooling in the VM image: **PHP 8.3+** (matches Laravel 13; + sqlite3, mbstring, xml, curl, zip, gd,
-  bcmath, intl, mysql), **Composer 2**, **Node 22**. The startup update script only refreshes deps
-  (`composer install`). After pulling `main`, run `composer install` locally; do not assume PHP 8.2.
-- Config in `.env` (from `.env.example`), DB is SQLite at `database/database.sqlite` (both gitignored,
-  persist in the VM snapshot). Migrate + seed: `php artisan migrate`, then `SuperAdminSeeder`,
-  `SettingSeeder`, `DemoDataSeeder`. On a fresh dev DB, generate permissions once:
-  `php artisan tinker --execute="app(\App\Services\PermissionGenerator::class)->generateAll(); \Spatie\Permission\Models\Role::findByName('superadmin', 'web')?->syncPermissions(\Spatie\Permission\Models\Permission::all());"`.
+- **PHP 8.3+**, **Composer 2**, **Node 22** (Vite).
+- SQLite at `database/database.sqlite` (gitignored). `php artisan migrate` && `php artisan db:seed`.
+- Admin seed: `admin@gym.test` / `password`.
+- RFID webhook jobs use the queue — `QUEUE_CONNECTION=sync` locally or `php artisan queue:work`.
